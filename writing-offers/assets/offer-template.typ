@@ -17,7 +17,7 @@
   address: "V Sedlci 249/4a, 160 00 Praha 6",
   ico: "76065260",
   phone: "+420 777 855 359",
-  email: "jakub.hozak@gmail.com",
+  email: "jakub@hozak.dev",
 )
 
 // Pricing is always derived: MD counts × rate. Never hardcode a Kč total.
