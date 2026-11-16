@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Raw transcript JSON (local faster-whisper or ElevenLabs Scribe) → Markdown speaker turns.
+
+  to_md <raw.json> <out.md> [title]
+"""
+
+import json
+import sys
+
+# A turn this long breaks at the next sentence end or pause, so timestamps stay dense;
+# twice as long breaks anyway (local output often lacks punctuation).
+MAX_TURN_S = 60
+PAUSE_S = 1.5
+SENTENCE_END = (".", "?", "!", "…")
+
+
+def normalize(raw):
+    """→ (words [{text, start, end, speaker}], meta)."""
+    if raw.get("engine") == "faster-whisper":
+        meta = f"faster-whisper {raw['model']} · {raw['language']}"
+        return raw["words"], meta
+
+    # Scribe: words[] mixes "word", "spacing" and "audio_event" items.
+    words = [
+        {"text": w["text"].strip(), "start": w["start"], "end": w["end"], "speaker": w.get("speaker_id")}
+        for w in raw["words"]
+        if w.get("type") == "word" and w["text"].strip()
+    ]
+    meta = f"ElevenLabs Scribe · {raw.get('language_code', '?')}"
+    return words, meta
+
+
+def stamp(seconds):
+    s = int(seconds)
+    h, m, s = s // 3600, s % 3600 // 60, s % 60
+    return f"{h}:{m:02}:{s:02}" if h else f"{m:02}:{s:02}"
+
+
+def speaker_label(speaker, labels):
+    """speaker_0 / 0 → S1, numbered in order of first appearance."""
+    if speaker is None:
+        return None
+
+    labels.setdefault(speaker, f"S{len(labels) + 1}")
+    return labels[speaker]
+
+
+def turns(words):
+    turn = None
+    for w in words:
+        if turn:
+            same = w["speaker"] == turn["speaker"]
+            elapsed = w["start"] - turn["start"]
+            natural_break = turn["words"][-1].endswith(SENTENCE_END) or w["start"] - turn["end"] >= PAUSE_S
+            long_done = (elapsed > MAX_TURN_S and natural_break) or elapsed > 2 * MAX_TURN_S
+            if same and not long_done:
+                turn["words"].append(w["text"])
+                turn["end"] = w["end"]
+                continue
+
+            yield turn
+
+        turn = {"speaker": w["speaker"], "start": w["start"], "end": w["end"], "words": [w["text"]]}
+
+    if turn:
+        yield turn
+
+
+def main():
+    src, dst = sys.argv[1], sys.argv[2]
+    title = sys.argv[3] if len(sys.argv) > 3 else src
+
+    with open(src, encoding="utf-8") as f:
+        words, meta = normalize(json.load(f))
+
+    labels = {}
+    lines = [f"# {title}", "", f"_{meta} · {stamp(words[-1]['end']) if words else '00:00'}_", ""]
+    for t in turns(words):
+        who = speaker_label(t["speaker"], labels)
+        head = f"**[{stamp(t['start'])}] {who}:**" if who else f"**[{stamp(t['start'])}]**"
+        lines += [f"{head} {' '.join(t['words'])}", ""]
+
+    with open(dst, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

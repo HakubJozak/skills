@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Transcribe a recording → <name>.transcript.md + <name>.transcript.json next to it.
+#
+#   transcribe [options] <recording>
+#     --engine local|scribe   local = Docker faster-whisper (default); scribe = ElevenLabs upload
+#     --model M               local model (default large-v3-turbo)
+#     --lang L                auto (default, per-segment; safe for mixed), or force cs, en, …
+#     --speakers N            known speaker count (improves diarization)
+#     --threshold T           local clustering threshold, default 0.5; lower → more speakers
+#     --vocab FILE            names/terms, fed to whisper as hotwords
+#     --no-diarize            local only: skip speaker diarization
+#
+#   recording ──ffmpeg──▶ mono 16 kHz opus ──┬─▶ docker (no network) ─┐
+#                                            └─▶ ElevenLabs Scribe ───┴─▶ raw.json ──to_md──▶ .md
+set -euo pipefail
+
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VOLUME=transcribe-models
+SECRETS_FILE="$HOME/Sync/secrets/pexeso/pexeso-env"
+SCRIBE_URL=https://api.elevenlabs.io/v1/speech-to-text
+SCRIBE_MODEL=scribe_v2
+
+engine=local model=large-v3-turbo lang=auto speakers=0 threshold=0.5 vocab="" diarize=1
+while [[ $# -gt 1 ]]; do
+  case "$1" in
+    --engine) engine="$2"; shift 2 ;;
+    --model) model="$2"; shift 2 ;;
+    --lang) lang="$2"; shift 2 ;;
+    --speakers) speakers="$2"; shift 2 ;;
+    --threshold) threshold="$2"; shift 2 ;;
+    --vocab) vocab="$2"; shift 2 ;;
+    --no-diarize) diarize=0; shift ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+done
+[[ $# -eq 1 && -f "$1" ]] || { sed -n '2,12p' "$0"; exit 2; }
+
+input="$(realpath "$1")"
+base="${input%.*}"
+out_json="$base.transcript.json"
+out_md="$base.transcript.md"
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+ffmpeg -nostdin -hide_banner -loglevel error -y -i "$input" -vn -ac 1 -ar 16000 -c:a libopus -b:a 32k "$work/audio.ogg"
+echo "audio: $(du -h "$work/audio.ogg" | cut -f1)" >&2
+
+run_local() {
+  # Tag = hash of docker/ → editing the Dockerfile or script rebuilds automatically.
+  local image="transcribe-whisper:$(cat "$SKILL_DIR"/docker/* | sha256sum | cut -c1-12)"
+  if ! docker image inspect "$image" >/dev/null 2>&1; then
+    docker build -q -t "$image" "$SKILL_DIR/docker" >&2
+    docker images transcribe-whisper --format '{{.Repository}}:{{.Tag}}' | grep -vx "$image" | xargs -r docker rmi >/dev/null || true
+  fi
+
+  # The model is fetched by a container that never sees the audio; transcription runs offline.
+  local user=(--user "$(id -u):$(id -g)")
+  docker run --rm --network none "${user[@]}" -v "$VOLUME:/models" "$image" check "$model" ||
+    docker run --rm "${user[@]}" -v "$VOLUME:/models" "$image" fetch "$model" >&2
+
+  local args=(run /work/audio.ogg /work/raw.json --model "$model" --lang "$lang"
+              --speakers "$speakers" --threshold "$threshold")
+  [[ -n "$vocab" ]] && args+=(--prompt "$(tr '\n' ' ' < "$vocab")")
+  [[ $diarize -eq 0 ]] && args+=(--no-diarize)
+
+  docker run --rm --network none "${user[@]}" \
+    -v "$work:/work" -v "$VOLUME:/models" "$image" "${args[@]}" >&2
+  cp "$work/raw.json" "$out_json"
+}
+
+run_scribe() {
+  # Key goes to curl via a header file descriptor: never printed, never in argv.
+  local key
+  key="$(grep -E '^ELEVENLABS_API_KEY=' "$SECRETS_FILE" | cut -d= -f2- | tr -d "\"'")"
+
+  local form=(-F model_id="$SCRIBE_MODEL" -F diarize=true -F tag_audio_events=false
+              -F timestamps_granularity=word -F file=@"$work/audio.ogg")
+  [[ "$lang" != auto ]] && form+=(-F language_code="$lang")
+  [[ "$speakers" -gt 0 ]] && form+=(-F num_speakers="$speakers")
+
+  local code
+  code="$(curl -sS --max-time 1800 "$SCRIBE_URL" -H @<(printf 'xi-api-key: %s\n' "$key") \
+    "${form[@]}" -o "$work/raw.json" -w '%{http_code}')"
+  [[ "$code" == 200 ]] || { echo "scribe HTTP $code: $(head -c 500 "$work/raw.json")" >&2; exit 1; }
+  cp "$work/raw.json" "$out_json"
+}
+
+case "$engine" in
+  local) run_local ;;
+  scribe) run_scribe ;;
+  *) echo "engine must be local or scribe" >&2; exit 2 ;;
+esac
+
+"$SKILL_DIR/bin/to_md" "$out_json" "$out_md" "$(basename "$base")"
+echo "$out_md"
