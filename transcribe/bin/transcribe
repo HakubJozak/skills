@@ -15,7 +15,8 @@
 set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VOLUME=transcribe-models
+# Cache layout follows the pinned libs → a requirements bump starts a fresh volume (old one pruned below).
+VOLUME="transcribe-models-$(sha256sum "$SKILL_DIR/docker/requirements.txt" | cut -c1-8)"
 SECRETS_FILE="$HOME/Sync/secrets/pexeso/pexeso-env"
 SCRIBE_URL=https://api.elevenlabs.io/v1/speech-to-text
 SCRIBE_MODEL=scribe_v2
@@ -46,13 +47,21 @@ trap 'rm -rf "$work"' EXIT
 ffmpeg -nostdin -hide_banner -loglevel error -y -i "$input" -vn -ac 1 -ar 16000 -c:a libopus -b:a 32k "$work/audio.ogg"
 echo "audio: $(du -h "$work/audio.ogg" | cut -f1)" >&2
 
+# Every local run drops superseded images and model volumes; in-use ones fail rm and stay.
+prune_stale() {
+  docker images transcribe-whisper --format '{{.Repository}}:{{.Tag}}' | grep -vx "$1" |
+    xargs -r docker rmi >/dev/null 2>&1 || true
+  docker volume ls -q --filter name=transcribe-models | grep -E '^transcribe-models' | grep -vx "$VOLUME" |
+    xargs -r docker volume rm >/dev/null 2>&1 || true
+}
+
 run_local() {
   # Tag = hash of docker/ → editing the Dockerfile or script rebuilds automatically.
   local image="transcribe-whisper:$(cat "$SKILL_DIR"/docker/* | sha256sum | cut -c1-12)"
   if ! docker image inspect "$image" >/dev/null 2>&1; then
     docker build -q -t "$image" "$SKILL_DIR/docker" >&2
-    docker images transcribe-whisper --format '{{.Repository}}:{{.Tag}}' | grep -vx "$image" | xargs -r docker rmi >/dev/null || true
   fi
+  prune_stale "$image"
 
   # The model is fetched by a container that never sees the audio; transcription runs offline.
   local user=(--user "$(id -u):$(id -g)")

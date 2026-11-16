@@ -21,7 +21,7 @@ description: Use when transcribing a meeting, call, interview or any recording (
 | Diarization | sherpa-onnx (pyannote seg-3.0 + WeSpeaker), no HF token | built in |
 | Output | casing/punctuation patchy, fillers partly dropped | best: punctuated, fillers, interruptions |
 
-- First local run builds the image from `docker/` and downloads the model into volume `transcribe-models` (turbo 1.6 GB, large-v3 3 GB). The image tag is a hash of `docker/`, so edits there rebuild on the next run.
+- First local run builds the image from `docker/` and downloads the model into volume `transcribe-models-<hash of requirements.txt>` (turbo 1.6 GB, large-v3 3 GB). The image tag is a hash of `docker/`, so edits there rebuild on the next run; every local run removes superseded `transcribe-whisper` images and `transcribe-models*` volumes.
 - Scribe key `ELEVENLABS_API_KEY` comes from `~/Sync/secrets/pexeso/pexeso-env`; the script hands it to curl via fd. Never print it.
 
 ## Options worth choosing
