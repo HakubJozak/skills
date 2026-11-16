@@ -18,3 +18,7 @@ tmp/
 temp/
 *.tmp
 *.log
+
+# Claude Code synced-skill cache
+.trash/
+synced/
