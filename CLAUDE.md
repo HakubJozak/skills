@@ -12,6 +12,7 @@ Personal skills for development, Rails, and productivity automation:
 - **AI Model Intel** (`ai-model-intel/`) - Report on AI model capabilities, costs, and privacy policies
 - **Car Picker** (`car-picker/`) - Research Czech car market for family vehicles
 - **Google Calendar** (`google-calendar-skill/`) - Calendar integration and scheduling
+- **Kickoff feature** (`kickoff-feature/`) - Jakub's standing process for starting a feature/round: design with recommended picks, worktrees, review loop, persona click tests, verdict page
 - **Browser testing** (`local-browser-testing/`) - Local web application testing with Playwright
 - **Playwright Docker** (`playwright-docker/`) - Run Playwright in Docker to avoid browser conflicts
 - **Premailer Rails** (`premailer-rails/`) - Rails email CSS inlining configuration guide
