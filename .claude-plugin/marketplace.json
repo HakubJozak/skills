@@ -15,18 +15,11 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./anthropic-ruby",
         "./ai-model-intel",
-        "./car-picker",
         "./google-calendar-skill",
-        "./local-browser-testing",
-        "./playwright-docker",
         "./premailer-rails",
-        "./rubygem-docs",
-        "./slash-commands",
         "./syncthing-control",
         "./tmux-control",
-        "./onyx-api-developer",
         "./typst-editor",
         "./tailscale-acl",
         "./tailwind-best-practices"
@@ -39,11 +32,7 @@
       "strict": false,
       "skills": [
         "./ai-model-intel",
-        "./local-browser-testing",
-        "./playwright-docker",
-        "./slash-commands",
         "./tmux-control",
-        "./onyx-api-developer",
         "./tailscale-acl",
         "./tailwind-best-practices"
       ]
@@ -54,9 +43,7 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./anthropic-ruby",
         "./premailer-rails",
-        "./rubygem-docs",
         "./tailwind-best-practices"
       ]
     },

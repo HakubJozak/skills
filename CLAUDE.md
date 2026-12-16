@@ -8,17 +8,11 @@ This is a collection of Claude Skills - folders containing instructions, scripts
 
 ### Custom Skills
 Personal skills for development, Rails, and productivity automation:
-- **Anthropic Ruby** (`anthropic-ruby/`) - Use the Anthropic API in Ruby: messages, streaming, tool use, vision
 - **AI Model Intel** (`ai-model-intel/`) - Report on AI model capabilities, costs, and privacy policies
-- **Car Picker** (`car-picker/`) - Research Czech car market for family vehicles
 - **Google Calendar** (`google-calendar-skill/`) - Calendar integration and scheduling
 - **Kickoff feature** (`kickoff-feature/`) - Jakub's standing process for starting a feature/round: design with recommended picks, worktrees, review loop, persona click tests, verdict page
-- **Browser testing** (`local-browser-testing/`) - Local web application testing with Playwright
-- **Playwright Docker** (`playwright-docker/`) - Run Playwright in Docker to avoid browser conflicts
 - **Premailer Rails** (`premailer-rails/`) - Rails email CSS inlining configuration guide
-- **RubyGem docs** (`rubygem-docs/`) - Fetch and store Ruby gem documentation
 - **Sticky notes** (`sticky-notes/`) - In-place review layer: pin comments to elements of an artifact, any web app, or a Rails view; export CSS path + text
-- **Slash commands** (`slash-commands/`) - Create and manage Claude Code slash commands
 - **Syncthing control** (`syncthing-control/`) - Control and monitor Syncthing file synchronization
 - **Tailwind best practices** (`tailwind-best-practices/`) - Tailwind v4 rules (CSS-first @theme, @utility, no v3 idioms); vendored from ofershap/tailwind-best-practices
 - **tmux control** (`tmux-control/`) - Manage tmux sessions for background processes
@@ -199,13 +193,8 @@ Skills are for AI agents, not human documentation.
 
 ### Custom Skills (12 Skills)
 - `ai-model-intel/` - AI model capabilities, costs, and privacy intelligence
-- `car-picker/` - Czech car market research for family vehicles
 - `google-calendar-skill/` - Google Calendar integration
-- `local-browser-testing/` - Browser automation for local testing
-- `playwright-docker/` - Playwright in Docker containers
 - `premailer-rails/` - Rails email CSS inlining guide
-- `rubygem-docs/` - RubyGem documentation fetcher
-- `slash-commands/` - Claude Code slash command builder
 - `syncthing-control/` - Syncthing REST API controller
 - `tmux-control/` - Tmux session management
 - `uptime-kuma-control/` - Uptime Kuma monitoring management
