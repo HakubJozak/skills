@@ -27,7 +27,6 @@
         "./syncthing-control",
         "./tmux-control",
         "./onyx-api-developer",
-        "./uptime-kuma-control",
         "./typst-editor",
         "./tailscale-acl",
         "./tailwind-best-practices"
@@ -45,7 +44,6 @@
         "./slash-commands",
         "./tmux-control",
         "./onyx-api-developer",
-        "./uptime-kuma-control",
         "./tailscale-acl",
         "./tailwind-best-practices"
       ]

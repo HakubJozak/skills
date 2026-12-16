@@ -23,7 +23,6 @@ Personal skills for development, Rails, and productivity automation:
 - **Tailwind best practices** (`tailwind-best-practices/`) - Tailwind v4 rules (CSS-first @theme, @utility, no v3 idioms); vendored from ofershap/tailwind-best-practices
 - **tmux control** (`tmux-control/`) - Manage tmux sessions for background processes
 - **Transcribe** (`transcribe/`) - Meeting recordings → Markdown speaker turns: local Docker faster-whisper + sherpa diarization, or ElevenLabs Scribe
-- **Uptime Kuma** (`uptime-kuma-control/`) - Manage Uptime Kuma monitoring service
 - **Writing offers** (`writing-offers/`) - Czech consulting offers (nabídka) as Typst PDF: template, pricing, standard terms
 
 ### Installing Anthropic Skills
