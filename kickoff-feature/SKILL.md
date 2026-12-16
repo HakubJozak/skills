@@ -31,7 +31,7 @@ Gate:       the repo CLAUDE.md's CI gate, run in the worktree, quoted in the rep
 Click test: personas <names> × goals, browser daemon :8977, round 2 after the fix wave
 Delivery:   repo rule (Kroužítko: main, push after green · CloudKDM: PR, no test plan)
 Docs:       plan + ledger log + CLAUDE.md doc map row; archive when the round closes
-Report:     review page (presenting-designs-for-review) + ≤10-line reply + memory
+Report:     review page (making-review-pages) + ≤10-line reply + memory
 ```
 
 ## Stages
@@ -62,8 +62,7 @@ Report:     review page (presenting-designs-for-review) + ≤10-line reply + mem
 
 ## Report to Jakub
 
-- Decisions he may overrule → `presenting-designs-for-review` page (pills OK / Change / Drop,
-  notes, export Markdown, localStorage, offline). Never a chat list of questions.
+- Decisions he may overrule → a `making-review-pages` page. Never a chat list of questions.
 - Visual candidates → all of them on a pick page; he picks, you never pre-select.
 - Reply ≤ 10 lines: what merged (sha), gate result verbatim if anything failed, click-test
   scores, what is left for him. No praise, no narration.

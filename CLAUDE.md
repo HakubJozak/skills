@@ -11,6 +11,7 @@ Personal skills for development, Rails, and productivity automation:
 - **AI Model Intel** (`ai-model-intel/`) - Report on AI model capabilities, costs, and privacy policies
 - **Google Calendar** (`google-calendar-skill/`) - Calendar integration and scheduling
 - **Kickoff feature** (`kickoff-feature/`) - Jakub's standing process for starting a feature/round: design with recommended picks, worktrees, review loop, persona click tests, verdict page
+- **Making review pages** (`making-review-pages/`) - Verdict pages for designs, plans and round reports: story chapters with scenes, decision codes as footnote chips, one verdict per chapter, Markdown export
 - **Premailer Rails** (`premailer-rails/`) - Rails email CSS inlining configuration guide
 - **Sticky notes** (`sticky-notes/`) - In-place review layer: pin comments to elements of an artifact, any web app, or a Rails view; export CSS path + text
 - **Syncthing control** (`syncthing-control/`) - Control and monitor Syncthing file synchronization
