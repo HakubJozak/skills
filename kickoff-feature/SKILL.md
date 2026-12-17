@@ -25,7 +25,7 @@ Round:      <name>  ledger docs/<ROUND>-LEDGER.md  plan docs/PLAN-<ROUND>.md (ro
 Scope:      slice <n>: <requirement ids> — out of scope: <ids left for a later slice>
 Rulings:    <ids> run on the RECOMMENDED option; verdict page for overrides
 Orchestration: Workflow (user opted in) | Agent fan-out | inline
-Worktrees:  <repo>-worktrees/<slug> on <branch>, TEST_DB_SUFFIX=_<slug>, tmux WORKTREES, own port (check `ss -ltn`)
+Worktrees:  ~/worktrees/<repo>/<slug> on <branch>, TEST_DB_SUFFIX=_<slug>, tmux WORKTREES, own port (check `ss -ltn`)
 Agents:     design opus+frontend-design · implement opus · review opus · personas sonnet · mechanical haiku
 Gate:       the repo CLAUDE.md's CI gate, run in the worktree, quoted in the report
 Click test: personas <names> × goals, browser daemon :8977, round 2 after the fix wave
